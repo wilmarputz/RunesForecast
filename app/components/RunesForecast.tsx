@@ -37,7 +37,7 @@ export default function RunesForecast() {
 
       const runesWithDetails = await Promise.all(
         hiroBalances.results.map(async (hiroBalance: any) => {
-          const runeName = hiroBalance.rune.name; // Use o nome da rune em vez do ID
+          const runeName = hiroBalance.rune.name;
 
           let infoData, marketData;
           try {
@@ -89,15 +89,15 @@ export default function RunesForecast() {
   }, [portfolio, filter])
 
   return (
-    <div className="p-4 md:p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Runes Forecast</h1>
+    <div className="p-4 w-[320px] bg-background text-foreground">
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-xl font-bold">Runes Forecast</h1>
         <DarkModeToggle />
       </div>
       
       <WalletSearch onSearch={fetchPortfolio} />
 
-      <div className="mb-4 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <FilterDropdown onFilterChange={(type, order) => setFilter({ type, order })} />
       </div>
 

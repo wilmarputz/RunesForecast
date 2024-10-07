@@ -13,7 +13,10 @@ export async function GET(request: NextRequest, { params }: { params: { path: st
     console.log(`Fetching from Ordiscan: https://api.ordiscan.com/v1/${path}`);
     const response = await fetch(`https://api.ordiscan.com/v1/${path}`, {
       headers: {
-        'Authorization': `Bearer ${apiKey}`
+        'Authorization': `Bearer ${apiKey}`,
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
       }
     });
 
@@ -30,3 +33,4 @@ export async function GET(request: NextRequest, { params }: { params: { path: st
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
