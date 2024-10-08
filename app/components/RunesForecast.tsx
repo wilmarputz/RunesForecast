@@ -6,7 +6,7 @@ import FilterDropdown from './FilterDropdown'
 import RunesList from './RunesList'
 import WalletSearch from './WalletSearch'
 import RuneModal from './RuneModal'
-import { fetchRuneBalances, fetchRuneInfo, fetchRuneMarketInfo, fetchHiroBalances } from '@/app/utils/api'
+import { fetchRuneInfo, fetchRuneMarketInfo, fetchHiroBalances } from '@/app/utils/api'
 
 interface Rune {
   id: string
