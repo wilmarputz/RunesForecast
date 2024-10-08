@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { X, ToggleLeft, ToggleRight } from 'lucide-react'
-import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import { ToggleLeft, ToggleRight } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/app/components/ui/dialog'
-import { motion } from 'framer-motion';
+import { Card, CardContent } from '@/app/components/ui/card'
+import { motion } from 'framer-motion'
 
 interface RuneModalProps {
   rune: {
@@ -15,20 +15,30 @@ interface RuneModalProps {
     marketCapUSD: number
     marketCapBTC: number
     supply: number
-    current_supply: number // Novo campo adicionado
+    current_supply: number
     balance: number
     symbol: string
   }
   onClose: () => void
 }
 
-const formatNumber = (num: number | undefined, decimals: number = 2) => {
-  if (num === undefined) return 'N/A';
-  if (isNaN(num)) return 'Invalid';
+const formatNumber = (num: number, decimals: number = 2) => {
+  if (num === undefined) return 'N/A'
+  if (isNaN(num)) return 'Invalid'
   return num.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
-  });
+  })
+}
+
+const formatCurrency = (num: number) => {
+  if (isNaN(num)) return 'Invalid'
+  if (num < 0.001) return `$${num.toFixed(6)}`
+  if (num < 0.01) return `$${num.toExponential(2)}`
+  if (num < 1000) return `$${formatNumber(num, 2)}`
+  if (num < 1000000) return `$${formatNumber(num / 1000, 2)}K`
+  if (num < 1000000000) return `$${formatNumber(num / 1000000, 2)}M`
+  return `$${formatNumber(num / 1000000000, 2)}B`
 }
 
 const PercentageChange = ({ original, new: newValue }: { original: number; new: number }) => {
@@ -54,20 +64,12 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
     const multiplier = 1 + changePercentage / 100
     return {
       priceUSD: rune.priceUSD * multiplier,
-      priceSats: rune.priceSats * multiplier,
       marketCapUSD: rune.marketCapUSD * multiplier,
-      marketCapBTC: rune.marketCapBTC * multiplier,
       balanceUSD: rune.balance * rune.priceUSD * multiplier,
-      balanceBTC: (rune.balance * rune.priceUSD * multiplier) / (rune.marketCapBTC * multiplier / rune.marketCapUSD)
     }
   }
 
   const simulated = simulatePrice(priceChange)
-  const chartData = [
-    { name: 'Price', original: rune.priceUSD, new: simulated.priceUSD },
-    { name: 'Market Cap', original: rune.marketCapUSD, new: simulated.marketCapUSD },
-    { name: 'Balance', original: rune.balance * rune.priceUSD, new: simulated.balanceUSD }
-  ]
 
   return (
     <Dialog open={true} onOpenChange={() => onClose()}>
@@ -77,38 +79,37 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
       >
-        <DialogContent className="sm:max-w-[90vw] md:max-w-[80vw] lg:max-w-[70vw] xl:max-w-[60vw] bg-background text-foreground p-6">
+        <DialogContent className="w-[320px] max-h-[600px] overflow-y-auto bg-background text-foreground p-4">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold mb-4">Detalhes da Runa {rune.symbol}</DialogTitle>
+            <DialogTitle className="text-lg font-bold">{rune.name} {rune.symbol}</DialogTitle>
           </DialogHeader>
-          <button
-            onClick={onClose}
-            className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
-          >
-            <X className="h-4 w-4" />
-            <span className="sr-only">Fechar</span>
-          </button>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-muted rounded-lg p-2">
-              <h3 className="font-semibold mb-1">Market Cap</h3>
-              <p className="text-muted-foreground">USD: ${formatNumber(rune.marketCapUSD)}</p>
-              <p className="text-muted-foreground">BTC: {formatNumber(rune.marketCapBTC, 4)}</p>
-            </div>
-            <div className="bg-muted rounded-lg p-2">
-              <h3 className="font-semibold mb-1">Supply</h3>
-              <p className="text-muted-foreground">Current: {formatNumber(rune.current_supply)}</p>
-            </div>
-            <div className="bg-muted rounded-lg p-2">
-              <h3 className="font-semibold mb-1">Balance</h3>
-              <p className="text-muted-foreground">USD: ${formatNumber(rune.balance * rune.priceUSD)}</p>
-              <p className="text-muted-foreground">BTC: {formatNumber((rune.balance * rune.priceUSD) / (rune.marketCapBTC / rune.marketCapUSD), 4)}</p>
-            </div>
+          <div className="space-y-4 mb-4">
+            <Card>
+              <CardContent className="p-3 text-sm">
+                <h3 className="font-semibold mb-1">Market Cap</h3>
+                <p className="text-muted-foreground">USD: {formatCurrency(rune.marketCapUSD)}</p>
+                <p className="text-muted-foreground">BTC: {formatNumber(rune.marketCapBTC, 4)}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-3 text-sm">
+                <h3 className="font-semibold mb-1">Supply</h3>
+                <p className="text-muted-foreground">Current: {formatNumber(rune.current_supply)}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-3 text-sm">
+                <h3 className="font-semibold mb-1">Balance</h3>
+                <p className="text-muted-foreground">USD: {formatCurrency(rune.balance * rune.priceUSD)}</p>
+                <p className="text-muted-foreground">Tokens: {formatNumber(rune.balance)}</p>
+              </CardContent>
+            </Card>
           </div>
-          <div className="mb-6">
+          <div className="mb-4">
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="priceChange" className="text-sm font-semibold">Mudança de Preço</label>
+              <label htmlFor="priceChange" className="text-sm font-semibold">Price Change</label>
               <button onClick={() => setIsSlider(!isSlider)} className="text-blue-500 hover:text-blue-600">
-                {isSlider ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
+                {isSlider ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
               </button>
             </div>
             {isSlider ? (
@@ -118,7 +119,7 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
                 min="-100"
                 max="1000"
                 value={priceChange}
-                onChange={(e) => handlePriceChange(e.target.value)}
+                onChange={(e) => handlePriceChange(Number(e.target.value))}
                 className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer"
               />
             ) : (
@@ -128,43 +129,64 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
                 min="-100"
                 max="1000"
                 value={priceChange}
-                onChange={(e) => handlePriceChange(e.target.value)}
+                onChange={(e) => handlePriceChange(Number(e.target.value))}
                 className="w-full p-1 text-sm border rounded bg-muted"
-                placeholder="Digite a mudança de preço"
+                placeholder="Enter price change"
               />
             )}
-            <p className="text-right text-xs text-muted-foreground mt-1">{priceChange ? `${priceChange}%` : '0%'}</p>
+            <p className="text-right text-xs text-muted-foreground mt-1">{priceChange}%</p>
           </div>
-          <div className="bg-muted rounded-lg p-6">
-            <h3 className="text-xl font-bold mb-4">Resultados Simulados</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              {chartData.map((item) => (
-                <div key={item.name} className="bg-background rounded-lg p-2">
-                  <h4 className="font-semibold mb-1">{item.name}</h4>
+          <div className="bg-muted rounded-lg p-3">
+            <h3 className="text-sm font-bold mb-2">Simulated Results</h3>
+            <div className="space-y-2">
+              <Card>
+                <CardContent className="p-2 text-xs">
+                  <h4 className="font-semibold mb-1">Price</h4>
                   <div className="flex justify-between items-center">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Original</p>
-                      <p className="font-medium">${formatNumber(item.original)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">New</p>
-                      <p className="font-medium">${formatNumber(item.new)}</p>
-                    </div>
-                    <PercentageChange original={item.original} new={item.new} />
+                    <span className="text-muted-foreground">Original:</span>
+                    <span>${formatNumber(rune.priceUSD, 6)}</span>
                   </div>
-                </div>
-              ))}
-            </div>
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData}>
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="original" fill="#8884d8" name="Original" />
-                  <Bar dataKey="new" fill="#82ca9d" name="New" />
-                </BarChart>
-              </ResponsiveContainer>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">New:</span>
+                    <span>${formatNumber(simulated.priceUSD, 6)}</span>
+                  </div>
+                  <div className="flex justify-end">
+                    <PercentageChange original={rune.priceUSD} new={simulated.priceUSD} />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-2 text-xs">
+                  <h4 className="font-semibold mb-1">Market Cap</h4>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Original:</span>
+                    <span>{formatCurrency(rune.marketCapUSD)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">New:</span>
+                    <span>{formatCurrency(simulated.marketCapUSD)}</span>
+                  </div>
+                  <div className="flex justify-end">
+                    <PercentageChange original={rune.marketCapUSD} new={simulated.marketCapUSD} />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-2 text-xs">
+                  <h4 className="font-semibold mb-1">Balance</h4>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Original:</span>
+                    <span>{formatCurrency(rune.balance * rune.priceUSD)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">New:</span>
+                    <span>{formatCurrency(simulated.balanceUSD)}</span>
+                  </div>
+                  <div className="flex justify-end">
+                    <PercentageChange original={rune.balance * rune.priceUSD} new={simulated.balanceUSD} />
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </DialogContent>
