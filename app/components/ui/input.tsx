@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
-      // eslint-disable-next-line @typescript-eslint/no-empty-interface
+    customProp?: string;
   }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
