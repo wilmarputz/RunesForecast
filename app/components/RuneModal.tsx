@@ -33,8 +33,8 @@ const formatNumber = (num: number, decimals: number = 2) => {
 
 const formatCurrency = (num: number) => {
   if (isNaN(num)) return 'Invalid'
-  if (num < 0.001) return `$${num.toFixed(6)}`
-  if (num < 0.01) return `$${num.toExponential(2)}`
+  if (num < 0.001) return `$${num.toFixed(6)}`; // Exibir com 6 casas decimais
+  if (num < 0.01) return `$${num.toExponential(2)}`;
   if (num < 1000) return `$${formatNumber(num, 2)}`
   if (num < 1000000) return `$${formatNumber(num / 1000, 2)}K`
   if (num < 1000000000) return `$${formatNumber(num / 1000000, 2)}M`
@@ -79,37 +79,37 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
       >
-        <DialogContent className="w-[320px] max-h-[600px] overflow-y-auto bg-background text-foreground p-4">
+        <DialogContent className="sm:max-w-[90vw] md:max-w-[80vw] lg:max-w-[70vw] xl:max-w-[60vw] bg-background text-foreground p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold">{rune.name} {rune.symbol}</DialogTitle>
+            <DialogTitle className="text-2xl font-bold mb-4">{rune.name} {rune.symbol}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <Card>
-              <CardContent className="p-3 text-sm">
+              <CardContent className="pt-6">
                 <h3 className="font-semibold mb-1">Market Cap</h3>
                 <p className="text-muted-foreground">USD: {formatCurrency(rune.marketCapUSD)}</p>
                 <p className="text-muted-foreground">BTC: {formatNumber(rune.marketCapBTC, 4)}</p>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="p-3 text-sm">
+              <CardContent className="pt-6">
                 <h3 className="font-semibold mb-1">Supply</h3>
                 <p className="text-muted-foreground">Current: {formatNumber(rune.current_supply)}</p>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="p-3 text-sm">
+              <CardContent className="pt-6">
                 <h3 className="font-semibold mb-1">Balance</h3>
                 <p className="text-muted-foreground">USD: {formatCurrency(rune.balance * rune.priceUSD)}</p>
                 <p className="text-muted-foreground">Tokens: {formatNumber(rune.balance)}</p>
               </CardContent>
             </Card>
           </div>
-          <div className="mb-4">
+          <div className="mb-6">
             <div className="flex items-center justify-between mb-1">
               <label htmlFor="priceChange" className="text-sm font-semibold">Price Change</label>
               <button onClick={() => setIsSlider(!isSlider)} className="text-blue-500 hover:text-blue-600">
-                {isSlider ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
+                {isSlider ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
               </button>
             </div>
             {isSlider ? (
@@ -136,54 +136,60 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
             )}
             <p className="text-right text-xs text-muted-foreground mt-1">{priceChange}%</p>
           </div>
-          <div className="bg-muted rounded-lg p-3">
-            <h3 className="text-sm font-bold mb-2">Simulated Results</h3>
-            <div className="space-y-2">
+          <div className="bg-muted rounded-lg p-6">
+            <h3 className="text-xl font-bold mb-4">Simulated Results</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>
-                <CardContent className="p-2 text-xs">
-                  <h4 className="font-semibold mb-1">Price</h4>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Original:</span>
-                    <span>${formatNumber(rune.priceUSD, 6)}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">New:</span>
-                    <span>${formatNumber(simulated.priceUSD, 6)}</span>
-                  </div>
-                  <div className="flex justify-end">
-                    <PercentageChange original={rune.priceUSD} new={simulated.priceUSD} />
+                <CardContent className="pt-6">
+                  <h4 className="font-semibold mb-2">Price</h4>
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Original:</span>
+                      <span className="font-medium">${(rune.priceUSD)}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">New:</span>
+                      <span className="font-medium">${(simulated.priceUSD)}</span>
+                    </div>
+                    <div className="flex justify-end">
+                      <PercentageChange original={rune.priceUSD} new={simulated.priceUSD} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
               <Card>
-                <CardContent className="p-2 text-xs">
-                  <h4 className="font-semibold mb-1">Market Cap</h4>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Original:</span>
-                    <span>{formatCurrency(rune.marketCapUSD)}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">New:</span>
-                    <span>{formatCurrency(simulated.marketCapUSD)}</span>
-                  </div>
-                  <div className="flex justify-end">
-                    <PercentageChange original={rune.marketCapUSD} new={simulated.marketCapUSD} />
+                <CardContent className="pt-6">
+                  <h4 className="font-semibold mb-2">Market Cap</h4>
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Original:</span>
+                      <span className="font-medium">{formatCurrency(rune.marketCapUSD)}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">New:</span>
+                      <span className="font-medium">{formatCurrency(simulated.marketCapUSD)}</span>
+                    </div>
+                    <div className="flex justify-end">
+                      <PercentageChange original={rune.marketCapUSD} new={simulated.marketCapUSD} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
               <Card>
-                <CardContent className="p-2 text-xs">
-                  <h4 className="font-semibold mb-1">Balance</h4>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Original:</span>
-                    <span>{formatCurrency(rune.balance * rune.priceUSD)}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">New:</span>
-                    <span>{formatCurrency(simulated.balanceUSD)}</span>
-                  </div>
-                  <div className="flex justify-end">
-                    <PercentageChange original={rune.balance * rune.priceUSD} new={simulated.balanceUSD} />
+                <CardContent className="pt-6">
+                  <h4 className="font-semibold mb-2">Balance</h4>
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">Original:</span>
+                      <span className="font-medium">{formatCurrency(rune.balance * rune.priceUSD)}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-muted-foreground">New:</span>
+                      <span className="font-medium">{formatCurrency(simulated.balanceUSD)}</span>
+    </div>
+                    <div className="flex justify-end">
+                      <PercentageChange original={rune.balance * rune.priceUSD} new={simulated.balanceUSD} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>

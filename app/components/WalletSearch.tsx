@@ -26,7 +26,7 @@ export default function WalletSearch({ onSearch }: WalletSearchProps) {
   }
 
   return (
-    <form onSubmit={handleSearch} className="mb-4">
+    <form onSubmit={handleSearch} className="mb-6">
       <div className="relative">
         <input
           type="text"
@@ -36,19 +36,19 @@ export default function WalletSearch({ onSearch }: WalletSearchProps) {
             setError('')
           }}
           placeholder="Enter bc1 wallet address"
-          className={`w-full p-2 pr-10 text-sm rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:bg-gray-700 dark:text-white ${
+          className={`w-full p-3 pr-12 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:bg-gray-800 dark:text-white ${
             error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
           }`}
         />
         <button
           type="submit"
-          className="absolute right-1 top-1/2 transform -translate-y-1/2 p-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+          className="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
           disabled={!validateWalletAddress(walletAddress)}
         >
-          <Search size={16} />
+          <Search size={20} />
         </button>
       </div>
-      {error && <p className="mt-1 text-red-500 text-xs">{error}</p>}
+      {error && <p className="mt-2 text-red-500 text-sm">{error}</p>}
     </form>
   )
 }

@@ -6,7 +6,7 @@ import FilterDropdown from './FilterDropdown'
 import RunesList from './RunesList'
 import WalletSearch from './WalletSearch'
 import RuneModal from './RuneModal'
-import { fetchRuneInfo, fetchRuneMarketInfo, fetchHiroBalances } from '@/app/utils/api'
+import { fetchRuneBalances, fetchRuneInfo, fetchRuneMarketInfo, fetchHiroBalances } from '@/app/utils/api'
 
 interface Rune {
   id: string
@@ -19,15 +19,6 @@ interface Rune {
   supply: number
   current_supply: number
   symbol: string
-}
-
-interface HiroBalance {
-  rune: {
-    id: string;
-    name: string;
-    symbol: string;
-  };
-  balance: string;
 }
 
 export default function RunesForecast() {
@@ -45,9 +36,9 @@ export default function RunesForecast() {
       console.log('Hiro Balances:', hiroBalances);
 
       const runesWithDetails = await Promise.all(
-        hiroBalances.results.map(async (hiroBalance: HiroBalance) => {
-          const runeName = hiroBalance.rune.name;
-      
+        hiroBalances.results.map(async (hiroBalance: any) => {
+          const runeName = hiroBalance.rune.name; // Use o nome da rune em vez do ID
+
           let infoData, marketData;
           try {
             [infoData, marketData] = await Promise.all([
@@ -59,10 +50,10 @@ export default function RunesForecast() {
             infoData = { data: { id: hiroBalance.rune.id, symbol: hiroBalance.rune.symbol, mint_count_cap: '0', current_supply: '0' } };
             marketData = { data: { price_in_usd: 0, price_in_sats: 0, market_cap_in_usd: 0, market_cap_in_btc: 0 } };
           }
-      
+
           const balance = parseFloat(hiroBalance.balance.replace('K', '000')).toFixed(2);
           const totalValue = (parseFloat(balance) * marketData.data.price_in_usd).toFixed(2);
-      
+
           return {
             id: hiroBalance.rune.id,
             name: runeName,
@@ -78,7 +69,6 @@ export default function RunesForecast() {
           };
         })
       );
-      
       setPortfolio(runesWithDetails);
     } catch (error) {
       console.error('Error fetching portfolio:', error);
@@ -99,15 +89,15 @@ export default function RunesForecast() {
   }, [portfolio, filter])
 
   return (
-    <div className="p-4 w-[320px] bg-background text-foreground">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-xl font-bold">Runes Forecast</h1>
+    <div className="p-4 md:p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Runes Forecast</h1>
         <DarkModeToggle />
       </div>
       
       <WalletSearch onSearch={fetchPortfolio} />
 
-      <div className="mb-2 flex justify-end">
+      <div className="mb-4 flex justify-end">
         <FilterDropdown onFilterChange={(type, order) => setFilter({ type, order })} />
       </div>
 
