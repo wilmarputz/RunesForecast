@@ -6,7 +6,7 @@ import FilterDropdown from './FilterDropdown'
 import RunesList from './RunesList'
 import WalletSearch from './WalletSearch'
 import RuneModal from './RuneModal'
-import { fetchRuneBalances, fetchRuneInfo, fetchRuneMarketInfo, fetchHiroBalances } from '@/app/utils/api'
+import { fetchRuneInfo, fetchRuneMarketInfo, fetchHiroBalances } from '@/app/utils/api'
 
 interface Rune {
   id: string
@@ -19,6 +19,15 @@ interface Rune {
   supply: number
   current_supply: number
   symbol: string
+}
+
+interface HiroBalance {
+  rune: {
+    id: string;
+    name: string;
+    symbol: string;
+  };
+  balance: string;
 }
 
 export default function RunesForecast() {
@@ -36,7 +45,7 @@ export default function RunesForecast() {
       console.log('Hiro Balances:', hiroBalances);
 
       const runesWithDetails = await Promise.all(
-        hiroBalances.results.map(async (hiroBalance: any) => {
+        hiroBalances.results.map(async (hiroBalance: HiroBalance) => {
           const runeName = hiroBalance.rune.name; // Use o nome da rune em vez do ID
 
           let infoData, marketData;
