@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { ToggleLeft, ToggleRight } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/app/components/ui/dialog'
 import { Card, CardContent } from '@/app/components/ui/card'
 import { motion } from 'framer-motion'
+import { ThemeContext } from './DarkModeToggle'
 
 interface RuneModalProps {
   rune: {
@@ -33,8 +34,8 @@ const formatNumber = (num: number, decimals: number = 2) => {
 
 const formatCurrency = (num: number) => {
   if (isNaN(num)) return 'Invalid'
-  if (num < 0.001) return `$${num.toFixed(6)}`; // Exibir com 6 casas decimais
-  if (num < 0.01) return `$${num.toExponential(2)}`;
+  if (num < 0.001) return `$${num.toFixed(6)}`
+  if (num < 0.01) return `$${num.toExponential(2)}`
   if (num < 1000) return `$${formatNumber(num, 2)}`
   if (num < 1000000) return `$${formatNumber(num / 1000, 2)}K`
   if (num < 1000000000) return `$${formatNumber(num / 1000000, 2)}M`
@@ -53,6 +54,7 @@ const PercentageChange = ({ original, new: newValue }: { original: number; new: 
 }
 
 export default function RuneModal({ rune, onClose }: RuneModalProps) {
+  const { darkMode } = useContext(ThemeContext)
   const [priceChange, setPriceChange] = useState(0)
   const [isSlider, setIsSlider] = useState(true)
 
@@ -79,36 +81,38 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
       >
-        <DialogContent className="sm:max-w-[90vw] md:max-w-[80vw] lg:max-w-[70vw] xl:max-w-[60vw] bg-background text-foreground p-6">
+        <DialogContent className={`sm:max-w-[90vw] md:max-w-[80vw] lg:max-w-[70vw] xl:max-w-[60vw] p-6 rounded-xl max-h-[90vh] overflow-y-auto ${
+          darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'
+        }`}>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold mb-4">{rune.name} {rune.symbol}</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <Card>
+            <Card className={darkMode ? 'bg-gray-700' : 'bg-gray-100'}>
               <CardContent className="pt-6">
                 <h3 className="font-semibold mb-1">Market Cap</h3>
-                <p className="text-muted-foreground">USD: {formatCurrency(rune.marketCapUSD)}</p>
-                <p className="text-muted-foreground">BTC: {formatNumber(rune.marketCapBTC, 4)}</p>
+                <p className={`text-${darkMode ? 'gray-300' : 'gray-600'}`}>USD: {formatCurrency(rune.marketCapUSD)}</p>
+                <p className={`text-${darkMode ? 'gray-300' : 'gray-600'}`}>BTC: {formatNumber(rune.marketCapBTC, 4)}</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className={darkMode ? 'bg-gray-700' : 'bg-gray-100'}>
               <CardContent className="pt-6">
                 <h3 className="font-semibold mb-1">Supply</h3>
-                <p className="text-muted-foreground">Current: {formatNumber(rune.current_supply)}</p>
+                <p className={`text-${darkMode ? 'gray-300' : 'gray-600'}`}>Current: {formatNumber(rune.current_supply)}</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className={darkMode ? 'bg-gray-700' : 'bg-gray-100'}>
               <CardContent className="pt-6">
                 <h3 className="font-semibold mb-1">Balance</h3>
-                <p className="text-muted-foreground">USD: {formatCurrency(rune.balance * rune.priceUSD)}</p>
-                <p className="text-muted-foreground">Tokens: {formatNumber(rune.balance)}</p>
+                <p className={`text-${darkMode ? 'gray-300' : 'gray-600'}`}>USD: {formatCurrency(rune.balance * rune.priceUSD)}</p>
+                <p className={`text-${darkMode ? 'gray-300' : 'gray-600'}`}>Tokens: {formatNumber(rune.balance)}</p>
               </CardContent>
             </Card>
           </div>
           <div className="mb-6">
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="priceChange" className="text-sm font-semibold">Price Change</label>
-              <button onClick={() => setIsSlider(!isSlider)} className="text-blue-500 hover:text-blue-600">
+              <label htmlFor="priceChange" className="text-sm font-semibold">Price Change Simulation</label>
+              <button onClick={() => setIsSlider(!isSlider)} className="text-green-500 hover:text-green-600">
                 {isSlider ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
               </button>
             </div>
@@ -120,7 +124,7 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
                 max="1000"
                 value={priceChange}
                 onChange={(e) => handlePriceChange(Number(e.target.value))}
-                className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer"
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
               />
             ) : (
               <input
@@ -130,26 +134,28 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
                 max="1000"
                 value={priceChange}
                 onChange={(e) => handlePriceChange(Number(e.target.value))}
-                className="w-full p-1 text-sm border rounded bg-muted"
+                className={`w-full p-1 text-sm border rounded ${
+                  darkMode ? 'bg-gray-700 border-gray-600' : 'bg-white border-gray-300'
+                }`}
                 placeholder="Enter price change"
               />
             )}
-            <p className="text-right text-xs text-muted-foreground mt-1">{priceChange}%</p>
+            <p className="text-right text-xs text-gray-500 mt-1">{priceChange}%</p>
           </div>
-          <div className="bg-muted rounded-lg p-6">
+          <div className="rounded-lg p-6">
             <h3 className="text-xl font-bold mb-4">Simulated Results</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card>
+              <Card className={darkMode ? 'bg-gray-700' : 'bg-gray-100'}>
                 <CardContent className="pt-6">
                   <h4 className="font-semibold mb-2">Price</h4>
                   <div className="flex flex-col space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Original:</span>
-                      <span className="font-medium">${(rune.priceUSD)}</span>
+                      <span className="text-sm text-gray-500">Original:</span>
+                      <span className="font-medium">${formatNumber(rune.priceUSD, 6)}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">New:</span>
-                      <span className="font-medium">${(simulated.priceUSD)}</span>
+                      <span className="text-sm text-gray-500">New:</span>
+                      <span className="font-medium">${formatNumber(simulated.priceUSD, 6)}</span>
                     </div>
                     <div className="flex justify-end">
                       <PercentageChange original={rune.priceUSD} new={simulated.priceUSD} />
@@ -157,16 +163,16 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
                   </div>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className={darkMode ? 'bg-gray-700' : 'bg-gray-100'}>
                 <CardContent className="pt-6">
                   <h4 className="font-semibold mb-2">Market Cap</h4>
                   <div className="flex flex-col space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Original:</span>
+                      <span className="text-sm text-gray-500">Original:</span>
                       <span className="font-medium">{formatCurrency(rune.marketCapUSD)}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">New:</span>
+                      <span className="text-sm text-gray-500">New:</span>
                       <span className="font-medium">{formatCurrency(simulated.marketCapUSD)}</span>
                     </div>
                     <div className="flex justify-end">
@@ -175,18 +181,18 @@ export default function RuneModal({ rune, onClose }: RuneModalProps) {
                   </div>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className={darkMode ? 'bg-gray-700' : 'bg-gray-100'}>
                 <CardContent className="pt-6">
                   <h4 className="font-semibold mb-2">Balance</h4>
                   <div className="flex flex-col space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Original:</span>
+                      <span className="text-sm text-gray-500">Original:</span>
                       <span className="font-medium">{formatCurrency(rune.balance * rune.priceUSD)}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">New:</span>
+                      <span className="text-sm text-gray-500">New:</span>
                       <span className="font-medium">{formatCurrency(simulated.balanceUSD)}</span>
-    </div>
+                    </div>
                     <div className="flex justify-end">
                       <PercentageChange original={rune.balance * rune.priceUSD} new={simulated.balanceUSD} />
                     </div>

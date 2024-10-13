@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import DarkModeToggle from './DarkModeToggle'
+import { useState, useEffect, useCallback, useContext } from 'react'
+import DarkModeToggle, { ThemeContext } from './DarkModeToggle'
 import FilterDropdown from './FilterDropdown'
 import RunesList from './RunesList'
 import WalletSearch from './WalletSearch'
@@ -31,6 +31,7 @@ interface HiroBalance {
 }
 
 export default function RunesForecast() {
+  const { darkMode } = useContext(ThemeContext)
   const [portfolio, setPortfolio] = useState<Rune[]>([])
   const [sortedPortfolio, setSortedPortfolio] = useState<Rune[]>([])
   const [loading, setLoading] = useState(false)
@@ -46,7 +47,7 @@ export default function RunesForecast() {
 
       const runesWithDetails = await Promise.all(
         hiroBalances.results.map(async (hiroBalance: HiroBalance) => {
-          const runeName = hiroBalance.rune.name; // Use o nome da rune em vez do ID
+          const runeName = hiroBalance.rune.name;
 
           let infoData, marketData;
           try {
@@ -98,30 +99,32 @@ export default function RunesForecast() {
   }, [portfolio, filter])
 
   return (
-    <div className="p-4 md:p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Runes Forecast</h1>
-        <DarkModeToggle />
-      </div>
-      
-      <WalletSearch onSearch={fetchPortfolio} />
+    <div className={`min-h-screen p-4 md:p-6 ${darkMode ? 'bg-gradient-to-br from-gray-900 to-gray-800 text-white' : 'bg-gradient-to-br from-gray-100 to-gray-200 text-gray-900'}`}>
+      <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className={`text-3xl font-bold ${darkMode ? 'text-green-400' : 'text-green-600'}`}>Runes Forecast</h1>
+          <DarkModeToggle />
+        </div>
+        
+        <WalletSearch onSearch={fetchPortfolio} />
 
-      <div className="mb-4 flex justify-end">
-        <FilterDropdown onFilterChange={(type, order) => setFilter({ type, order })} />
-      </div>
+        <div className="mb-4 flex justify-end">
+          <FilterDropdown onFilterChange={(type, order) => setFilter({ type, order })} />
+        </div>
 
-      <RunesList
-        runes={sortedPortfolio}
-        loading={loading}
-        onRuneClick={setSelectedRune}
-      />
-
-      {selectedRune && (
-        <RuneModal
-          rune={selectedRune}
-          onClose={() => setSelectedRune(null)}
+        <RunesList
+          runes={sortedPortfolio}
+          loading={loading}
+          onRuneClick={setSelectedRune}
         />
-      )}
+
+        {selectedRune && (
+          <RuneModal
+            rune={selectedRune}
+            onClose={() => setSelectedRune(null)}
+          />
+        )}
+      </div>
     </div>
   )
 }

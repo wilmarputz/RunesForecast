@@ -1,20 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { Search } from 'lucide-react'
-import { validate } from 'bitcoin-address-validation';
+import { validate } from 'bitcoin-address-validation'
+import { ThemeContext } from './DarkModeToggle'
 
 interface WalletSearchProps {
   onSearch: (address: string) => void
 }
 
 export default function WalletSearch({ onSearch }: WalletSearchProps) {
+  const { darkMode } = useContext(ThemeContext)
   const [walletAddress, setWalletAddress] = useState('')
   const [error, setError] = useState('')
 
   const validateWalletAddress = (address: string) => {
     return validate(address);
   }
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (validateWalletAddress(walletAddress)) {
@@ -36,13 +39,19 @@ export default function WalletSearch({ onSearch }: WalletSearchProps) {
             setError('')
           }}
           placeholder="Enter bc1 wallet address"
-          className={`w-full p-3 pr-12 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:bg-gray-800 dark:text-white ${
-            error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
-          }`}
+          className={`w-full p-3 pr-12 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition-all ${
+            darkMode
+              ? 'bg-gray-800 text-white border-gray-700 placeholder-gray-500'
+              : 'bg-white text-gray-900 border-gray-300 placeholder-gray-400'
+          } ${error ? 'border-red-500' : ''}`}
         />
         <button
           type="submit"
-          className="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          className={`absolute right-2 top-1/2 transform -translate-y-1/2 p-2 rounded-lg transition-colors ${
+            darkMode
+              ? 'bg-green-600 text-white hover:bg-green-700'
+              : 'bg-green-500 text-white hover:bg-green-600'
+          }`}
           disabled={!validateWalletAddress(walletAddress)}
         >
           <Search size={20} />

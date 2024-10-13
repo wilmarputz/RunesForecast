@@ -1,5 +1,6 @@
 import { DollarSign, TrendingUp, PieChart } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useContext } from 'react'
+import { ThemeContext } from './DarkModeToggle'
 import RuneModal from './RuneModal'
 
 interface RuneCardProps {
@@ -35,6 +36,7 @@ const formatCurrency = (num: number, decimals: number = 2) => {
 }
 
 export default function RuneCard({ rune, onClick }: RuneCardProps) {
+  const { darkMode } = useContext(ThemeContext)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const value = parseFloat((rune.balance * rune.priceUSD).toFixed(2));
@@ -42,33 +44,44 @@ export default function RuneCard({ rune, onClick }: RuneCardProps) {
   return (
     <div
       onClick={onClick}
-      className="bg-card text-card-foreground rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow cursor-pointer"
+      className={`rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 cursor-pointer ${
+        darkMode
+          ? 'bg-gradient-to-br from-gray-800 to-gray-700 text-white'
+          : 'bg-gradient-to-br from-white to-gray-100 text-gray-900'
+      }`}
     >
-      <h2 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">{rune.name} {rune.symbol}</h2>
-      <div className="space-y-2">
+      <div className="flex justify-between items-start mb-4">
+        <h2 className="text-2xl font-bold">{rune.name}</h2>
+        <span className={`text-sm font-medium px-2 py-1 rounded-full ${
+          darkMode ? 'bg-gray-700' : 'bg-gray-200'
+        }`}>{rune.symbol}</span>
+      </div>
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-gray-600 dark:text-gray-400 flex items-center">
-            <DollarSign size={16} className="mr-1" aria-hidden="true" /> Your Balance:
+          <span className={`flex items-center text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+            <DollarSign size={14} className="mr-1" aria-hidden="true" /> Your Balance
           </span>
-          <span className="text-2xl font-bold text-gray-900 dark:text-white">
+          <span className={`text-3xl font-bold ${darkMode ? 'text-green-400' : 'text-green-600'}`}>
             {formatCurrency(value)}
           </span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-gray-600 dark:text-gray-400 flex items-center">
-            <TrendingUp size={16} className="mr-1" aria-hidden="true" /> Price per Token:
+          <span className={`flex items-center text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+            <TrendingUp size={14} className="mr-1" aria-hidden="true" /> Price per Token
           </span>
-          <span className="text-xl text-gray-900 dark:text-white">
-            ${rune.priceUSD} / {formatNumber(rune.priceSats)} sats
-          </span>
+          <div className="text-right">
+            <span className="text-lg font-semibold">${rune.priceUSD}</span>
+            <span className={`text-sm block ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>{formatNumber(rune.priceSats)} sats</span>
+          </div>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-gray-600 dark:text-gray-400 flex items-center">
-            <PieChart size={16} className="mr-1" aria-hidden="true" /> Market Cap:
+          <span className={`flex items-center text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+            <PieChart size={14} className="mr-1" aria-hidden="true" /> Market Cap
           </span>
-          <span className="text-lg text-gray-700 dark:text-gray-300">
-            {formatCurrency(rune.marketCapUSD)} / {formatNumber(rune.marketCapBTC)} BTC
-          </span>
+          <div className="text-right">
+            <span className="text-lg font-semibold">{formatCurrency(rune.marketCapUSD)}</span>
+            <span className={`text-sm block ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>{formatNumber(rune.marketCapBTC)} BTC</span>
+          </div>
         </div>
       </div>
       {isModalOpen && (
